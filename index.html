@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Bloom">
-<title>Bloom Challenge</title>
+<meta name="apple-mobile-web-app-title" content="Blooming">
+<title>Blooming</title>
 <meta name="theme-color" content="#e86a92">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -65,6 +65,16 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-appl
 .person h4{margin:0 0 6px;font-size:15px}
 .person .row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;font-size:12px;color:var(--muted)}
 .person .row b{display:block;color:var(--accent);font-size:13px}
+.hd{background:var(--soft);border-radius:14px;padding:14px;line-height:1.6;font-size:16px}
+.hd .ref{font-size:12px;color:var(--muted);margin-top:8px}
+.dnav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dnav h2{font-size:15px;margin:0;text-align:center;flex:1}
+.dnav button{background:var(--soft);border:0;color:var(--text);width:36px;height:36px;border-radius:50%;font-size:16px;cursor:pointer}
+.gi,.ta{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px;margin-bottom:8px;font-family:inherit}
+.ta{resize:vertical}
+.jc{border-top:1px solid var(--line);padding:10px 2px;cursor:pointer}
+.jc b{font-size:14px;color:var(--accent)}
+.jc p{margin:3px 0 0;font-size:14px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -99,18 +109,19 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-appl
     <p class="note">Tanggal Hijriah dihitung otomatis dan bisa berbeda 1 hari dengan penetapan Kemenag. Geser koreksi kalau perlu, dan cek kalender resmi sebelum berpuasa. Angka kecil di tiap tanggal adalah tanggal Hijriah. Tap tanggal untuk menandai sudah puasa.</p>
   </div>
 
-  <div class="card share" id="shareCard" hidden>
-    <h3>Progress Almira &amp; Cut 🌷</h3>
-    <p class="note" id="snote"></p>
-    <div class="nick" id="whoRow" hidden>
-      <button id="whoA">Aku Almira</button><button id="whoC">Aku Cut</button>
-    </div>
-    <div id="people"></div>
+  <div class="card" id="jCard">
+    <h3 style="margin:0 0 8px;font-size:16px">Jurnalku 📖</h3>
+    <div class="dnav"><button id="jprev" aria-label="Hari sebelumnya">‹</button><h2 id="jtitle"></h2><button id="jnext" aria-label="Hari berikutnya">›</button></div>
+    <p class="note" style="margin:10px 0 6px">Tiga hal yang aku syukuri hari ini 🌷</p>
+    <input class="gi" id="g0" maxlength="200" placeholder="1. …"><input class="gi" id="g1" maxlength="200" placeholder="2. …"><input class="gi" id="g2" maxlength="200" placeholder="3. …">
+    <p class="note" style="margin:8px 0 6px">Catatan hari ini</p>
+    <textarea class="ta" id="jnote" rows="5" maxlength="3000" placeholder="Tulis apa saja yang ingin kamu ingat…"></textarea>
+    <button class="link" id="jtoggle">Lihat tulisan sebelumnya</button>
+    <div id="jlist" hidden></div>
   </div>
 
 </div>
 
-<script src="config.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const BULAN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
@@ -118,9 +129,6 @@ const HARI=["Sen","Sel","Rab","Kam","Jum","Sab","Min"];
 const DEFAULT=["Tahajjud","Qobliyah Subuh","Baca Al-Quran"];
 const fixName=n=>n==="2 halaman Al-Quran"?"Baca Al-Quran":n;
 const PAL=[{a:"#e86a92",b:"#f6a6bf"},{a:"#4f8fe8",b:"#9cc3f6"},{a:"#9b6ae8",b:"#c9a8f6"}];
-const DB=String(window.BLOOM_DB||"").replace(/\/+$/,"");
-let who=null, remote={almira:{},cut:{}}, status="";
-try{who=localStorage.getItem("bloom4:who")}catch(e){}
 const now=new Date();
 let cur=new Date(now.getFullYear(),now.getMonth(),1);
 let data={chal:DEFAULT.slice(),done:[[],[],[]]}, sel=0;
@@ -140,7 +148,6 @@ function load(){
 }
 function save(){
   try{localStorage.setItem("bloom3:"+key(),JSON.stringify(data))}catch(e){}
-  push();
 }
 
 function flower(p,ci){
@@ -211,12 +218,6 @@ function render(){
     cal.appendChild(b);
   }
   fastRender();
-  $("shareCard").hidden=!DB;
-  if(DB){
-    $("whoRow").hidden=!!who;
-    $("snote").textContent=!who?"Pilih dulu, kamu yang mana?":(status==="err"?"Belum tersambung ke internet. Coba lagi sebentar.":"Otomatis tersinkron. Bunga pasanganmu ikut berkembang saat dia mencentang.");
-    renderPeople();
-  }
 }
 
 $("prev").onclick=()=>{cur=new Date(cur.getFullYear(),cur.getMonth()-1,1);load();render()};
@@ -282,61 +283,36 @@ function fastRender(){
 }
 $("fm").onclick=()=>{hadj=Math.max(-2,hadj-1);try{localStorage.setItem("bloom5:hadj",String(hadj))}catch(e){}render()};
 $("fp").onclick=()=>{hadj=Math.min(2,hadj+1);try{localStorage.setItem("bloom5:hadj",String(hadj))}catch(e){}render()};
-function peopleData(id){
-  if(who===id)return {c:data.chal,d:data.done};
-  const m=remote[id]&&remote[id][key()];
-  if(m&&m.j){try{const v=JSON.parse(m.j);return {c:Array.isArray(v.c)?v.c.map(fixName):DEFAULT,d:Array.isArray(v.d)?v.d:[[],[],[]]}}catch(e){}}
-  return {c:DEFAULT,d:[[],[],[]]};
+const ds=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+let jday=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const lget=(k,f)=>{try{const v=JSON.parse(localStorage.getItem(k)||"null");return v==null?f:v}catch(e){return f}};
+function jRender(){
+  const j=lget("bloomp:j:"+ds(jday),{g:["","",""],n:""});
+  $("jtitle").textContent=jday.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  [0,1,2].forEach(i=>{$("g"+i).value=(j.g&&j.g[i])||""});$("jnote").value=j.n||"";
 }
-function renderPeople(){
-  const box=$("people");box.innerHTML="";
-  const t=total();
-  [["almira","Almira"],["cut","Cut"]].forEach(([id,name])=>{
-    const p=peopleData(id);
-    const div=document.createElement("div");div.className="person";
-    const h=document.createElement("h4");h.textContent=name+(who===id?" (kamu)":"");div.appendChild(h);
-    const row=document.createElement("div");row.className="row";
-    [0,1,2].forEach(i=>{
-      const arr=Array.isArray(p.d[i])?p.d[i]:[], pr=clamp(arr.length/t);
-      const cell=document.createElement("div");
-      cell.innerHTML=mini(pr,i);
-      const nm=document.createElement("span");nm.textContent=p.c[i]||DEFAULT[i];
-      const b=document.createElement("b");b.textContent=pctTxt(pr);b.style.color=PAL[i].a;
-      cell.append(nm,b);row.appendChild(cell);
-    });
-    div.appendChild(row);box.appendChild(div);
+function jSave(){try{localStorage.setItem("bloomp:j:"+ds(jday),JSON.stringify({g:[0,1,2].map(i=>$("g"+i).value),n:$("jnote").value}))}catch(e){}}
+["g0","g1","g2","jnote"].forEach(id=>$(id).addEventListener("input",jSave));
+$("jprev").onclick=()=>{jday=new Date(jday.getFullYear(),jday.getMonth(),jday.getDate()-1);jRender()};
+$("jnext").onclick=()=>{jday=new Date(jday.getFullYear(),jday.getMonth(),jday.getDate()+1);jRender()};
+function jList(){
+  const box=$("jlist");box.innerHTML="";const ks=[];
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf("bloomp:j:")===0)ks.push(k.slice(9))}
+  ks.sort().reverse();let n=0;
+  ks.forEach(d=>{
+    const j=lget("bloomp:j:"+d,{}),g=(j.g||[]).filter(Boolean);
+    if(!g.length&&!j.n)return;n++;
+    const [y,m,dd]=d.split("-").map(Number),dt=new Date(y,m-1,dd);
+    const c=document.createElement("div");c.className="jc";
+    const b=document.createElement("b");b.textContent=dt.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+    const p=document.createElement("p");p.textContent=g.length?"🌷 "+g.join(" • "):(j.n||"").slice(0,120);
+    c.append(b,p);c.onclick=()=>{jday=dt;jRender();window.scrollTo(0,$("jCard").offsetTop)};box.appendChild(c);
   });
+  if(!n){const e=document.createElement("p");e.className="note";e.textContent="Belum ada tulisan sebelumnya.";box.appendChild(e)}
 }
-async function getP(id){const r=await fetch(DB+"/bloom/"+id+".json");if(!r.ok)throw 0;return (await r.json())||{}}
-async function sync(){
-  if(!DB)return;
-  try{
-    const [a,c]=await Promise.all([getP("almira"),getP("cut")]);
-    remote={almira:a,cut:c};
-    if(who){
-      const m=remote[who][key()];
-      if(m&&m.j&&data.done.every(x=>!x.length)){
-        try{const v=JSON.parse(m.j);if(Array.isArray(v.d)&&v.d.length===3){data.done=v.d.map(x=>Array.isArray(x)?x:[]);if(Array.isArray(v.c)&&v.c.length===3)data.chal=v.c.map(fixName);localStorage.setItem("bloom3:"+key(),JSON.stringify(data))}}catch(e){}
-      }
-    }
-    status="ok";
-  }catch(e){status="err"}
-  render();
-}
-function push(){
-  if(!DB||!who)return;
-  const k=key(), body=JSON.stringify({j:JSON.stringify({c:data.chal,d:data.done}),t:Date.now()});
-  fetch(DB+"/bloom/"+who+"/"+k+".json",{method:"PUT",body}).then(r=>{if(!r.ok)throw 0;status="ok"}).catch(()=>{status="err";render()});
-}
-function pickWho(w){who=w;try{localStorage.setItem("bloom4:who",w)}catch(e){}push();sync()}
-$("whoA").onclick=()=>pickWho("almira");
-$("whoC").onclick=()=>pickWho("cut");
-if(DB){
-  setInterval(()=>{if(!document.hidden)sync()},15000);
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()});
-}
+$("jtoggle").onclick=()=>{const h=$("jlist").hidden;$("jlist").hidden=!h;$("jtoggle").textContent=h?"Sembunyikan tulisan sebelumnya":"Lihat tulisan sebelumnya";if(h)jList()};
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-load();render();sync();
+load();render();jRender();
 </script>
 </body>
 </html>
