@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bloom">
+<title>Bloom Challenge</title>
+<meta name="theme-color" content="#e86a92">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#fff7f9;--card:#ffffff;--text:#3b2a30;--muted:#8a7078;--line:#f3dbe2;--accent:#e86a92;--accent2:#f6a6bf;--green:#5f9e6e;--soft:#fde7ee;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1519;--card:#2a1e24;--text:#f6e9ee;--muted:#b49aa4;--line:#403038;--accent:#f283a6;--accent2:#c9577b;--green:#7fc08f;--soft:#3a2830}}
+:root[data-theme="dark"]{--bg:#1d1519;--card:#2a1e24;--text:#f6e9ee;--muted:#b49aa4;--line:#403038;--accent:#f283a6;--accent2:#c9577b;--green:#7fc08f;--soft:#3a2830}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:480px;margin:0 auto;padding:16px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.top button{background:var(--soft);border:0;color:var(--text);width:40px;height:40px;border-radius:50%;font-size:18px;cursor:pointer}
+.top h1{font-size:18px;margin:0;text-align:center}
+.top small{display:block;color:var(--muted);font-weight:400;font-size:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.tab{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px 4px;color:var(--text);cursor:pointer;text-align:center;font-size:12px;line-height:1.25}
+.tab.sel{border-color:var(--accent);background:var(--soft)}
+.tab svg,.mini{width:54px;height:auto;display:block;margin:0 auto 2px}
+.tab b{display:block;color:var(--accent);font-size:14px}
+.garden{text-align:center}
+.garden h2{font-size:16px;margin:0 0 4px}
+.garden svg.big{width:100%;max-width:200px;height:auto}
+.pct{font-size:30px;font-weight:700;color:var(--accent);margin:0}
+.msg{color:var(--muted);font-size:14px;margin:2px 0 10px}
+.bar{height:10px;background:var(--soft);border-radius:99px;overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:99px;transition:width .5s}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dow{text-align:center;font-size:12px;color:var(--muted);padding-bottom:2px}
+.day{aspect-ratio:1;border-radius:50%;border:1.5px solid var(--line);background:transparent;color:var(--text);font-size:15px;cursor:pointer;display:grid;place-items:center;padding:0;position:relative}
+.day.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.day.today{border-color:var(--accent);border-width:2px}
+.day.on::after{content:"✓";position:absolute;font-size:9px;bottom:2px}
+.link{background:none;border:0;color:var(--muted);font-size:13px;text-decoration:underline;cursor:pointer;padding:0;margin-top:10px}
+.share h3{margin:0 0 4px;font-size:16px}
+.fday{aspect-ratio:1;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:var(--text);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;font-size:14px;position:relative;line-height:1.15}
+.fday small{font-size:9px;color:var(--muted)}
+.fday i{position:absolute;bottom:3px;width:14px;height:3px;border-radius:2px}
+.fday.on{background:var(--green);border-color:var(--green);color:#fff}
+.fday.on small{color:#fff}
+.fday.no{opacity:.5;cursor:default}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--muted);margin:10px 0 4px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--c)}
+.fadj{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-top:8px}
+.fadj button{width:30px;height:30px;border-radius:50%;border:0;background:var(--soft);color:var(--text);cursor:pointer;font-size:16px}
+.note{color:var(--muted);font-size:13px;margin:4px 0 10px}
+.nick{display:flex;gap:8px;margin-bottom:10px}
+.nick input{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px}
+.nick button{border:0;border-radius:12px;background:var(--accent);color:#fff;font-weight:600;padding:12px 16px;flex:1;cursor:pointer}
+.person{border-top:1px solid var(--line);padding:10px 0}
+.person:first-of-type{border-top:0}
+.person h4{margin:0 0 6px;font-size:15px}
+.person .row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;font-size:12px;color:var(--muted)}
+.person .row b{display:block;color:var(--accent);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <button id="prev" aria-label="Bulan sebelumnya">‹</button>
+    <h1 id="month">…<small>Challenge bulanan</small></h1>
+    <button id="next" aria-label="Bulan berikutnya">›</button>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+
+  <div class="card garden">
+    <h2 id="ctitle"></h2>
+    <svg class="big" id="flower" viewBox="0 0 200 260" role="img" aria-label="Bunga yang tumbuh"></svg>
+    <p class="pct" id="pct">0%</p>
+    <p class="msg" id="msg"></p>
+    <div class="bar"><i id="fill"></i></div>
+    <div class="cal" id="cal"></div>
+    <button class="link" id="clear">Kosongkan centang challenge ini</button>
+    <br><button class="link" id="editBtn">Ubah nama challenge</button>
+  </div>
+
+  <div class="card" id="fastCard">
+    <h3 style="margin:0 0 2px;font-size:16px">Kalender Puasa Sunnah 🌙</h3>
+    <p class="note" id="fhead" style="margin-bottom:10px"></p>
+    <div class="cal" id="fcal"></div>
+    <div class="legend" id="flegend"></div>
+    <p class="note" id="fspecial" style="margin:6px 0"></p>
+    <p class="note" id="fcount" style="margin:2px 0 0"></p>
+    <div class="fadj"><span>Koreksi tanggal Hijriah:</span><button id="fm" aria-label="Mundur sehari">−</button><b id="fv">0</b><button id="fp" aria-label="Maju sehari">+</button></div>
+    <p class="note">Tanggal Hijriah dihitung otomatis dan bisa berbeda 1 hari dengan penetapan Kemenag. Geser koreksi kalau perlu, dan cek kalender resmi sebelum berpuasa. Angka kecil di tiap tanggal adalah tanggal Hijriah. Tap tanggal untuk menandai sudah puasa.</p>
+  </div>
+
+  <div class="card share" id="shareCard" hidden>
+    <h3>Progress Almira &amp; Cut 🌷</h3>
+    <p class="note" id="snote"></p>
+    <div class="nick" id="whoRow" hidden>
+      <button id="whoA">Aku Almira</button><button id="whoC">Aku Cut</button>
+    </div>
+    <div id="people"></div>
+  </div>
+
+</div>
+
+<script src="config.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const BULAN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+const HARI=["Sen","Sel","Rab","Kam","Jum","Sab","Min"];
+const DEFAULT=["Tahajjud","Qobliyah Subuh","Baca Al-Quran"];
+const fixName=n=>n==="2 halaman Al-Quran"?"Baca Al-Quran":n;
+const PAL=[{a:"#e86a92",b:"#f6a6bf"},{a:"#4f8fe8",b:"#9cc3f6"},{a:"#9b6ae8",b:"#c9a8f6"}];
+const DB=String(window.BLOOM_DB||"").replace(/\/+$/,"");
+let who=null, remote={almira:{},cut:{}}, status="";
+try{who=localStorage.getItem("bloom4:who")}catch(e){}
+const now=new Date();
+let cur=new Date(now.getFullYear(),now.getMonth(),1);
+let data={chal:DEFAULT.slice(),done:[[],[],[]]}, sel=0;
+
+const key=()=>cur.getFullYear()+"-"+String(cur.getMonth()+1).padStart(2,"0");
+const total=()=>new Date(cur.getFullYear(),cur.getMonth()+1,0).getDate();
+const clamp=x=>Math.max(0,Math.min(1,x));
+
+function load(){
+  data={chal:DEFAULT.slice(),done:[[],[],[]]};
+  try{
+    const v=JSON.parse(localStorage.getItem("bloom3:"+key())||"null");
+    if(v&&Array.isArray(v.chal)&&v.chal.length===3&&Array.isArray(v.done)&&v.done.length===3)data=v;
+  }catch(e){}
+  data.chal=data.chal.map(fixName);
+  const t=total();data.done=data.done.map(a=>(Array.isArray(a)?a:[]).filter(d=>d>=1&&d<=t));
+}
+function save(){
+  try{localStorage.setItem("bloom3:"+key(),JSON.stringify(data))}catch(e){}
+  push();
+}
+
+function flower(p,ci){
+  const C=PAL[ci||0];
+  const gy=238, sh=14+120*clamp(p/0.6), hy=gy-sh;
+  const lf=clamp((p-0.12)/0.35), b=clamp((p-0.5)/0.5), bud=clamp(p/0.5);
+  let s='<ellipse cx="100" cy="242" rx="62" ry="9" fill="var(--soft)"/>';
+  if(p<=0){s+='<ellipse cx="100" cy="236" rx="9" ry="6" fill="#a8744f"/>';return s}
+  s+=`<path d="M100 ${gy} Q 96 ${gy-sh/2} 100 ${hy}" stroke="var(--green)" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  if(lf>0){
+    const ly=gy-sh*0.35, l=34*lf;
+    s+=`<g transform="translate(100 ${ly})"><ellipse cx="${-l*0.8}" cy="${-l*0.2}" rx="${l*0.8}" ry="${l*0.35}" transform="rotate(-25 ${-l*0.8} ${-l*0.2})" fill="var(--green)"/><ellipse cx="${l*0.8}" cy="${-l*0.5}" rx="${l*0.8}" ry="${l*0.35}" transform="rotate(25 ${l*0.8} ${-l*0.5})" fill="var(--green)"/></g>`;
+  }
+  s+=`<g transform="translate(100 ${hy})">`;
+  if(b<=0){
+    s+=`<ellipse cx="0" cy="${-4*bud}" rx="${3+7*bud}" ry="${4+11*bud}" fill="${p>0.25?C.b:'var(--green)'}"/>`;
+    if(p>0.25)s+=`<path d="M${-(3+7*bud)} -2 Q0 10 ${3+7*bud} -2 Z" fill="var(--green)"/>`;
+  }else{
+    const n=10,L=14+34*b,W=5+9*b;
+    for(let i=0;i<n;i++)s+=`<ellipse cx="0" cy="${-L}" rx="${W}" ry="${L}" transform="rotate(${i*360/n})" fill="${i%2?C.b:C.a}" opacity="${0.55+0.45*b}"/>`;
+    s+=`<circle r="${6+8*b}" fill="#f7c948"/><circle r="${3+3*b}" fill="#e8a52a"/>`;
+  }
+  s+='</g>';
+  if(p>=1)s+='<text x="40" y="60" font-size="16">✨</text><text x="150" y="48" font-size="14">✨</text><text x="160" y="110" font-size="12">✨</text>';
+  return s;
+}
+const mini=(p,ci)=>`<svg class="mini" viewBox="0 0 200 260" aria-hidden="true">${flower(p,ci)}</svg>`;
+const pctTxt=p=>Math.round(p*100)+"%";
+
+function msgFor(p,d){
+  if(d===0)return "Biji sudah ditanam. Centang tanggal pertamamu 🌱";
+  if(p<0.34)return "Tunas mulai muncul 🌱";
+  if(p<0.67)return "Batang makin tinggi, istiqomah ya!";
+  if(p<1)return "Kuncupnya mulai mekar 🌷";
+  return "Mekar sempurna! 🌸";
+}
+
+function render(){
+  const t=total();
+  $("month").firstChild.nodeValue=BULAN[cur.getMonth()]+" "+cur.getFullYear();
+  const tabs=$("tabs");tabs.innerHTML="";
+  data.chal.forEach((name,i)=>{
+    const b=document.createElement("button");b.className="tab"+(i===sel?" sel":"");
+    const pr=clamp(data.done[i].length/t);
+    b.innerHTML=mini(pr,i);
+    const s=document.createElement("span");s.textContent=name;
+    const g=document.createElement("b");g.textContent=pctTxt(pr);g.style.color=PAL[i].a;
+    b.append(s,g);if(i===sel)b.style.borderColor=PAL[i].a;b.onclick=()=>{sel=i;render()};tabs.appendChild(b);
+  });
+  const days=data.done[sel], p=clamp(days.length/t);
+  $("ctitle").textContent=data.chal[sel];
+  $("pct").textContent=pctTxt(p);
+  $("fill").style.width=(p*100)+"%";
+  $("msg").textContent=msgFor(p,days.length)+"  ("+days.length+"/"+t+" hari)";
+  const g2=document.querySelector(".garden");g2.style.setProperty("--accent",PAL[sel].a);g2.style.setProperty("--accent2",PAL[sel].b);
+  $("flower").innerHTML=flower(p,sel);
+
+  const cal=$("cal");cal.innerHTML="";
+  HARI.forEach(h=>{const e=document.createElement("div");e.className="dow";e.textContent=h;cal.appendChild(e)});
+  const off=(new Date(cur.getFullYear(),cur.getMonth(),1).getDay()+6)%7;
+  for(let i=0;i<off;i++)cal.appendChild(document.createElement("div"));
+  const isNow=(now.getFullYear()===cur.getFullYear()&&now.getMonth()===cur.getMonth());
+  for(let n=1;n<=t;n++){
+    const b=document.createElement("button");
+    b.className="day"+(days.includes(n)?" on":"")+(isNow&&now.getDate()===n?" today":"");
+    b.textContent=n;b.setAttribute("aria-pressed",days.includes(n));
+    b.onclick=()=>{const i=days.indexOf(n);if(i>=0)days.splice(i,1);else days.push(n);save();render()};
+    cal.appendChild(b);
+  }
+  fastRender();
+  $("shareCard").hidden=!DB;
+  if(DB){
+    $("whoRow").hidden=!!who;
+    $("snote").textContent=!who?"Pilih dulu, kamu yang mana?":(status==="err"?"Belum tersambung ke internet. Coba lagi sebentar.":"Otomatis tersinkron. Bunga pasanganmu ikut berkembang saat dia mencentang.");
+    renderPeople();
+  }
+}
+
+$("prev").onclick=()=>{cur=new Date(cur.getFullYear(),cur.getMonth()-1,1);load();render()};
+$("next").onclick=()=>{cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);load();render()};
+$("clear").onclick=()=>{if(data.done[sel].length&&confirm("Kosongkan centang untuk "+data.chal[sel]+" bulan ini?")){data.done[sel]=[];save();render()}};
+$("editBtn").onclick=()=>{
+  const v=prompt("Nama 3 challenge (pisahkan dengan koma):",data.chal.join(", "));
+  if(v===null)return;
+  const a=v.split(",").map(s=>s.trim()).filter(Boolean);
+  if(a.length===3){data.chal=a;save();render()}else alert("Isi tepat 3 nama, dipisah koma.");
+};
+const HM=["Muharram","Safar","Rabiul Awal","Rabiul Akhir","Jumadil Awal","Jumadil Akhir","Rajab","Sya'ban","Ramadan","Syawal","Dzulqa'dah","Dzulhijjah"];
+const TYPES={wajib:{c:"#9a9a9a",t:"Ramadan (wajib)"},haram:{c:"#d9534f",t:"Dilarang puasa"},arafah:{c:"#f0883e",t:"Arafah"},asyura:{c:"#2fa5a0",t:"Tasu'a & Asyura"},bidh:{c:"#e8a52a",t:"Ayyamul Bidh"},syawal:{c:"#e86a92",t:"Syawal (6 hari, bebas pilih)"},mt:{c:"#5f9e6e",t:"Senin/Kamis"}};
+let hadj=0;try{hadj=parseInt(localStorage.getItem("bloom5:hadj")||"0",10)||0}catch(e){}
+let fmt=null;try{fmt=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{day:"numeric",month:"numeric",year:"numeric"})}catch(e){}
+function hij(y,m,d){const o={};fmt.formatToParts(new Date(y,m,d+hadj,12)).forEach(p=>{if(p.type!=="literal")o[p.type]=parseInt(p.value,10)});return o}
+function kind(h,dow){
+  if(h.month===9)return "wajib";
+  if((h.month===10&&h.day===1)||(h.month===12&&h.day>=10&&h.day<=13))return "haram";
+  if(h.month===12&&h.day===9)return "arafah";
+  if(h.month===1&&(h.day===9||h.day===10))return "asyura";
+  if(h.day>=13&&h.day<=15)return "bidh";
+  if(h.month===10)return "syawal";
+  if(dow===1||dow===4)return "mt";
+  return "";
+}
+function fastRender(){
+  const card=$("fastCard");
+  let ok=!!fmt;if(ok){try{hij(2026,0,1)}catch(e){ok=false}}
+  if(!ok){card.hidden=true;return}
+  const y=cur.getFullYear(),m=cur.getMonth(),t=total();
+  const k="bloom5:puasa:"+key();let done=[];try{done=JSON.parse(localStorage.getItem(k)||"[]")}catch(e){}
+  if(!Array.isArray(done))done=[];
+  const h1=hij(y,m,1),h2=hij(y,m,t);
+  $("fhead").textContent=(h1.month===h2.month?HM[h1.month-1]+" "+h1.year:HM[h1.month-1]+" "+h1.year+" – "+HM[h2.month-1]+" "+h2.year)+" H";
+  const cal=$("fcal");cal.innerHTML="";
+  HARI.forEach(h=>{const e=document.createElement("div");e.className="dow";e.textContent=h;cal.appendChild(e)});
+  const off=(new Date(y,m,1).getDay()+6)%7;
+  for(let i=0;i<off;i++)cal.appendChild(document.createElement("div"));
+  const groups={},used={};
+  for(let n=1;n<=t;n++){
+    const h=hij(y,m,n),kd=kind(h,new Date(y,m,n).getDay());
+    const isOn=done.includes(n),locked=(kd==="haram"||kd==="wajib");
+    const b=document.createElement("button");
+    b.className="fday"+(isOn?" on":"")+(locked?" no":"");
+    b.innerHTML="<span>"+n+"</span><small>"+h.day+"</small>"+(kd?'<i style="background:'+TYPES[kd].c+'"></i>':"");
+    b.onclick=()=>{
+      if(locked)return;
+      const i=done.indexOf(n);if(i>=0)done.splice(i,1);else done.push(n);
+      try{localStorage.setItem(k,JSON.stringify(done))}catch(e){}
+      fastRender();
+    };
+    cal.appendChild(b);
+    if(kd){used[kd]=1;if(kd!=="mt"&&kd!=="syawal")(groups[kd]=groups[kd]||[]).push(n)}
+  }
+  const lg=$("flegend");lg.innerHTML="";
+  Object.keys(TYPES).filter(x=>used[x]).forEach(x=>{const sp=document.createElement("span");sp.style.setProperty("--c",TYPES[x].c);sp.textContent=TYPES[x].t;lg.appendChild(sp)});
+  const sp=Object.keys(groups).map(x=>TYPES[x].t+": tgl "+groups[x].join(", "));
+  $("fspecial").textContent=sp.join("  •  ");
+  const cnt=done.filter(x=>x>=1&&x<=t).length;
+  $("fcount").textContent="Sudah puasa bulan ini: "+cnt+" hari";
+  $("fv").textContent=(hadj>0?"+":"")+hadj;
+}
+$("fm").onclick=()=>{hadj=Math.max(-2,hadj-1);try{localStorage.setItem("bloom5:hadj",String(hadj))}catch(e){}render()};
+$("fp").onclick=()=>{hadj=Math.min(2,hadj+1);try{localStorage.setItem("bloom5:hadj",String(hadj))}catch(e){}render()};
+function peopleData(id){
+  if(who===id)return {c:data.chal,d:data.done};
+  const m=remote[id]&&remote[id][key()];
+  if(m&&m.j){try{const v=JSON.parse(m.j);return {c:Array.isArray(v.c)?v.c.map(fixName):DEFAULT,d:Array.isArray(v.d)?v.d:[[],[],[]]}}catch(e){}}
+  return {c:DEFAULT,d:[[],[],[]]};
+}
+function renderPeople(){
+  const box=$("people");box.innerHTML="";
+  const t=total();
+  [["almira","Almira"],["cut","Cut"]].forEach(([id,name])=>{
+    const p=peopleData(id);
+    const div=document.createElement("div");div.className="person";
+    const h=document.createElement("h4");h.textContent=name+(who===id?" (kamu)":"");div.appendChild(h);
+    const row=document.createElement("div");row.className="row";
+    [0,1,2].forEach(i=>{
+      const arr=Array.isArray(p.d[i])?p.d[i]:[], pr=clamp(arr.length/t);
+      const cell=document.createElement("div");
+      cell.innerHTML=mini(pr,i);
+      const nm=document.createElement("span");nm.textContent=p.c[i]||DEFAULT[i];
+      const b=document.createElement("b");b.textContent=pctTxt(pr);b.style.color=PAL[i].a;
+      cell.append(nm,b);row.appendChild(cell);
+    });
+    div.appendChild(row);box.appendChild(div);
+  });
+}
+async function getP(id){const r=await fetch(DB+"/bloom/"+id+".json");if(!r.ok)throw 0;return (await r.json())||{}}
+async function sync(){
+  if(!DB)return;
+  try{
+    const [a,c]=await Promise.all([getP("almira"),getP("cut")]);
+    remote={almira:a,cut:c};
+    if(who){
+      const m=remote[who][key()];
+      if(m&&m.j&&data.done.every(x=>!x.length)){
+        try{const v=JSON.parse(m.j);if(Array.isArray(v.d)&&v.d.length===3){data.done=v.d.map(x=>Array.isArray(x)?x:[]);if(Array.isArray(v.c)&&v.c.length===3)data.chal=v.c.map(fixName);localStorage.setItem("bloom3:"+key(),JSON.stringify(data))}}catch(e){}
+      }
+    }
+    status="ok";
+  }catch(e){status="err"}
+  render();
+}
+function push(){
+  if(!DB||!who)return;
+  const k=key(), body=JSON.stringify({j:JSON.stringify({c:data.chal,d:data.done}),t:Date.now()});
+  fetch(DB+"/bloom/"+who+"/"+k+".json",{method:"PUT",body}).then(r=>{if(!r.ok)throw 0;status="ok"}).catch(()=>{status="err";render()});
+}
+function pickWho(w){who=w;try{localStorage.setItem("bloom4:who",w)}catch(e){}push();sync()}
+$("whoA").onclick=()=>pickWho("almira");
+$("whoC").onclick=()=>pickWho("cut");
+if(DB){
+  setInterval(()=>{if(!document.hidden)sync()},15000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()});
+}
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+load();render();sync();
+</script>
+</body>
+</html>
